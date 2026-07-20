@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Study Schedule</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8fafc;
+        }
+        .schedule-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .schedule-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .active-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800 mb-2">နေ့စဉ် လေ့လာမှု အချိန်ဇယား</h1>
+            <p id="current-date-display" class="text-slate-500 font-medium"></p>
+        </header>
+
+        <!-- At a Glance Section -->
+        <section class="mb-10">
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 px-2">ယခု လုပ်ဆောင်ရန် (At a Glance)</h2>
+            <div id="at-a-glance-container">
+                <div class="bg-blue-600 rounded-2xl p-6 text-white shadow-xl flex items-center gap-5 animate-pulse">
+                    <div class="bg-white/20 p-4 rounded-xl">
+                        <i data-lucide="loader" class="w-8 h-8 animate-spin"></i>
+                    </div>
+                    <div>
+                        <p class="text-blue-100 text-sm font-medium">Loading Schedule...</p>
+                        <h3 class="text-2xl font-bold">ခေတ္တစောင့်ဆိုင်းပါ</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Full Schedule List -->
+        <section>
+            <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 px-2">အချိန်ဇယား အပြည့်အစုံ</h2>
+            <div id="full-schedule-list" class="space-y-4">
+                <!-- Items injected by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Footer Info -->
+        <footer class="mt-12 text-center text-slate-400 text-sm">
+            <p>အချိန်ဇယားသည် လက်ရှိအချိန်ပေါ်မူတည်၍ အလိုအလျောက် ပြောင်းလဲနေမည်ဖြစ်သည်။</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data kept in 24h format internally for easy logic
+        const scheduleData = [
+            {
+                start: "14:00",
+                end: "14:30",
+                title: "Warm Up & Plan",
+                desc: "စိတ်ကို အသင့်ပြင်ဆင်ပြီး တစ်နေ့တာအတွက် Plan ဆွဲပါ။",
+                icon: "sun",
+                accent: "text-amber-500",
+                bg: "bg-amber-50"
+            },
+            {
+                start: "14:30",
+                end: "16:30",
+                title: "School Assignments or Java",
+                desc: "ဦးစားပေး အလုပ်များ၊ အရေးကြီးဆုံးအရာကို ဦးစွာ ရှင်းထုတ်ရန်။",
+                icon: "graduation-cap",
+                accent: "text-blue-500",
+                bg: "bg-blue-50"
+            },
+            {
+                start: "16:30",
+                end: "17:00",
+                title: "Power Nap / Snack",
+                desc: "အားပြန်ဖြည့်ရန် အစာပြေစားပြီး အနားယူပါ။",
+                icon: "coffee",
+                accent: "text-green-500",
+                bg: "bg-green-50"
+            },
+            {
+                start: "17:00",
+                end: "18:30",
+                title: "ITPEC IP Exam Prep",
+                desc: "April စာမေးပွဲအတွက် လေ့ကျင့်သင်ကြား လေ့လာပါ။",
+                icon: "book-open",
+                accent: "text-orange-500",
+                bg: "bg-orange-50",
+                tag: "JP"
+            },
+            {
+                start: "18:30",
+                end: "19:30",
+                title: "Dinner & Social",
+                desc: "တစ်နေ့တာ ပင်ပန်းသမျှ လျော့ချပြီး မိသားစုနှင့် အချိန်ပေးပါ။",
+                icon: "utensils",
+                accent: "text-rose-500",
+                bg: "bg-rose-50"
+            },
+            {
+                start: "19:30",
+                end: "21:30",
+                title: "DataCamp",
+                desc: "အနာဂတ် Career အတွက် Coding skill ကို မြှင့်တင်ပါ။",
+                icon: "monitor",
+                accent: "text-purple-500",
+                bg: "bg-purple-50"
+            },
+            {
+                start: "21:30",
+                end: "22:30",
+                title: "Japan Language",
+                desc: "နိုင်ငံခြားသွားရန် လိုအပ်သော Skill များကို လေ့ကျင့်ပါ။",
+                icon: "languages",
+                accent: "text-emerald-500",
+                bg: "bg-emerald-50",
+                tag: "GB"
+            },
+            {
+                start: "22:30",
+                end: "23:30",
+                title: "English",
+                desc: "မပြီးပြတ်သေးသည်များကို လက်စသတ်ရန် အပိုအချိန်။",
+                icon: "pen-tool",
+                accent: "text-indigo-500",
+                bg: "bg-indigo-50"
+            },
+            {
+                start: "23:30",
+                end: "00:00",
+                title: "Review Time",
+                desc: "နောက်တစ်နေ့အတွက် အေးဆေးစွာ အနားယူပါ။",
+                icon: "moon",
+                accent: "text-slate-500",
+                bg: "bg-slate-50"
+            }
+        ];
+
+        function isNow(startTime, endTime) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            const [sHour, sMin] = startTime.split(':').map(Number);
+            let [eHour, eMin] = endTime.split(':').map(Number);
+            
+            let startTotal = sHour * 60 + sMin;
+            let endTotal = eHour * 60 + eMin;
+
+            if (endTotal === 0) endTotal = 24 * 60; // Handle midnight
+            
+            return currentTime >= startTotal && currentTime < endTotal;
+        }
+
+        function to12h(timeStr) {
+            let [hours, minutes] = timeStr.split(':').map(Number);
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // the hour '0' should be '12'
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            return `${hours}:${minutes} ${ampm}`;
+        }
+
+        function formatTimeRange(start, end) {
+            return `${to12h(start)} - ${to12h(end)}`;
+        }
+
+        function updateUI() {
+            const fullList = document.getElementById('full-schedule-list');
+            const atAGlance = document.getElementById('at-a-glance-container');
+            const dateDisplay = document.getElementById('current-date-display');
+            
+            const now = new Date();
+            dateDisplay.textContent = now.toLocaleDateString('my-MM', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            fullList.innerHTML = '';
+            let currentTask = null;
+
+            scheduleData.forEach((item) => {
+                const active = isNow(item.start, item.end);
+                if (active) currentTask = item;
+
+                const itemHtml = `
+                    <div class="schedule-card bg-white border ${active ? 'border-blue-500 ring-2 ring-blue-100 active-glow' : 'border-slate-200'} rounded-xl p-4 flex items-center gap-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-lg ${item.bg} ${item.accent} flex items-center justify-center font-bold text-sm">
+                            ${item.tag ? `<span>${item.tag}</span>` : `<i data-lucide="${item.icon}" class="w-6 h-6"></i>`}
+                        </div>
+                        <div class="flex-grow">
+                            <div class="flex flex-wrap justify-between items-baseline mb-0.5">
+                                <span class="${item.accent} text-xs font-bold uppercase tracking-tight">${formatTimeRange(item.start, item.end)}</span>
+                                ${active ? '<span class="bg-blue-100 text-blue-600 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ml-2">Now</span>' : ''}
+                            </div>
+                            <h4 class="text-slate-800 font-bold leading-tight">${item.title}</h4>
+                            <p class="text-slate-500 text-sm leading-snug mt-1">${item.desc}</p>
+                        </div>
+                    </div>
+                `;
+                fullList.insertAdjacentHTML('beforeend', itemHtml);
+            });
+
+            if (currentTask) {
+                atAGlance.innerHTML = `
+                    <div class="bg-blue-600 rounded-2xl p-6 text-white shadow-xl flex items-center gap-5">
+                        <div class="bg-white/20 p-4 rounded-xl">
+                            <i data-lucide="${currentTask.icon}" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <p class="text-blue-100 text-sm font-medium opacity-90">${formatTimeRange(currentTask.start, currentTask.end)}</p>
+                            <h3 class="text-2xl font-bold">${currentTask.title}</h3>
+                            <p class="text-blue-50 text-sm mt-1 italic">${currentTask.desc}</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                atAGlance.innerHTML = `
+                    <div class="bg-slate-800 rounded-2xl p-6 text-white shadow-xl flex items-center gap-5">
+                        <div class="bg-white/10 p-4 rounded-xl">
+                            <i data-lucide="moon" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <p class="text-slate-300 text-sm font-medium">လက်ရှိအချိန်တွင်</p>
+                            <h3 class="text-2xl font-bold">အနားယူချိန် / Free Time</h3>
+                            <p class="text-slate-400 text-sm mt-1 italic">သင့်ရဲ့ ကိုယ်ပိုင်အချိန်ကို ပျော်ရွှင်စွာ ဖြတ်သန်းပါ။</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        updateUI();
+        setInterval(updateUI, 60000);
+    </script>
+</body>
+</html>
